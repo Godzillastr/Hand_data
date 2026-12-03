@@ -1,0 +1,134 @@
+# Adapted from mimic_retargeter_lab (MIT), revision 4bf36ddc3516c3bdf651f857ce39db87673af585.
+name: joint_angle
+config:
+  device: cpu
+  wrist_mapping:
+    tgt_key: right_base_link
+    root_key: right_base_link
+    transform:
+    - - 1
+      - 0
+      - 0
+      - 0
+    - - 0
+      - 1
+      - 0
+      - 0
+    - - 0
+      - 0
+      - 1
+      - 0
+    - - 0
+      - 0
+      - 0
+      - 1
+    rot_offset_euler:
+    - 0.0
+    - 0.0
+    - 0.0
+    trans_offset:
+    - 0.0
+    - 0.0
+    - 0.0
+  joint_mapping:
+  - name: right_thumb_joint_1
+    tgt_key: right_thumb_joint_1
+    src_key: th_proximal.z
+    coef: -1.0
+    offset: 0.0
+  - name: right_thumb_joint_2
+    tgt_key: right_thumb_joint_2
+    src_key: th_proximal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_thumb_joint_3
+    tgt_key: right_thumb_joint_3
+    src_key: th_distal.z
+    coef: -1.0
+    offset: 0.0
+  - name: right_thumb_joint_4
+    tgt_key: right_thumb_joint_4
+    src_key: th_tip.z
+    coef: -1.0
+    offset: 0.0
+  - name: right_index_joint_1
+    tgt_key: right_index_joint_1
+    src_key: ff_proximal.z
+    coef: -1.0
+    offset: 0.0
+  - name: right_index_joint_2
+    tgt_key: right_index_joint_2
+    src_key: ff_proximal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_index_joint_3
+    tgt_key: right_index_joint_3
+    src_key: ff_distal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_middle_joint_1
+    tgt_key: right_middle_joint_1
+    src_key: mf_proximal.z
+    coef: -1.0
+    offset: 0.0
+  - name: right_middle_joint_2
+    tgt_key: right_middle_joint_2
+    src_key: mf_proximal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_middle_joint_3
+    tgt_key: right_middle_joint_3
+    src_key: mf_distal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_ring_joint_1
+    tgt_key: right_ring_joint_1
+    src_key: rf_proximal.z
+    coef: 1.0
+    offset: 0.0
+  - name: right_ring_joint_2
+    tgt_key: right_ring_joint_2
+    src_key: rf_proximal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_ring_joint_3
+    tgt_key: right_ring_joint_3
+    src_key: rf_distal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_little_joint_1
+    tgt_key: right_little_joint_1
+    src_key: lf_proximal.z
+    coef: 1.0
+    offset: 0.0
+  - name: right_little_joint_2
+    tgt_key: right_little_joint_2
+    src_key: lf_proximal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_little_joint_3
+    tgt_key: right_little_joint_3
+    src_key: lf_distal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_index_joint_4
+    tgt_key: right_index_joint_4
+    src_key: ff_distal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_middle_joint_4
+    tgt_key: right_middle_joint_4
+    src_key: mf_distal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_ring_joint_4
+    tgt_key: right_ring_joint_4
+    src_key: rf_distal.x
+    coef: -1.0
+    offset: 0.0
+  - name: right_little_joint_4
+    tgt_key: right_little_joint_4
+    src_key: lf_distal.x
+    coef: -1.0
+    offset: 0.0
+  constant_joints: {}

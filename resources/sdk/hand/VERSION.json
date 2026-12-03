@@ -1,0 +1,6 @@
+{
+  "package": "handsdk",
+  "version": "1.1.0",
+  "wheels": "handsdk-1.1.0-cp38-abi3-win_amd64.whl",
+  "build": "cython_abi3"
+}

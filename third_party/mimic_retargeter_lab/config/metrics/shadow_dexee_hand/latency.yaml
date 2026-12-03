@@ -1,0 +1,5 @@
+_target_: mimic_retargeter_lab.metrics.LatencyMetric
+config:
+  display_name: "Latency"
+
+data_source_cfg: ${dataset.data_source_cfg}

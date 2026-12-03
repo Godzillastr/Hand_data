@@ -1,0 +1,5 @@
+{
+  "origin": "https://github.com/dexsuite/dex-retargeting.git",
+  "commit": "49f1276e8876a37706e692927a56fc196a6b4f98",
+  "note": "Includes pre-existing local constants/config changes; old Git state preserved in archives/legacy_sources_20261114.tar.gz."
+}

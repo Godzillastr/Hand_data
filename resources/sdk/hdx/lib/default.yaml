@@ -1,0 +1,26 @@
+ble:
+  name: HANDX_TACTILE
+  notify_uuid: 0000fff1-0000-1000-8000-00805f9b34fb
+  heartbeat_interval: 10
+  reconnect_interval: 3
+  heartbeat_write: false
+  connect_timeout: 25
+
+sensor:
+  num_sensors: 5
+  sensor_shape: [3, 3]
+  display_shape: [15, 15]
+  min_pressure_threshold: 50
+  max_pressure_for_scaling: 3000
+  min_arrow_length: 1.0
+  max_arrow_length: 40.0
+  calibration_time: 6
+
+visualization:
+  hand_model: lib/hand3D.obj
+  mesh_reduction_factor: 0.95
+  timeout: 1
+
+data_collection:
+  output_dir: datasets
+  jpeg_quality: 95

@@ -1,0 +1,111 @@
+# Python bytecode, test caches and build products
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Local Python environments and download caches
+.venv*/
+.venvs/
+venv/
+env/
+.conda/
+.conda-pkgs/
+.cache/
+
+# Editor, agent and workstation settings
+.idea/
+.vscode/
+.agents/
+.codex/
+.aws/
+.superpowers/
+.worktrees/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.bak
+*.backup
+*.tmp
+*.temp
+.tmp*/
+
+# Credentials and local environment variables
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Recordings, generated results, logs and legacy source archives
+/data/
+/output/
+/outputs/
+/artifacts/
+/archives/
+/logs/
+*.log
+*.fmdata
+*.bag
+*.db3
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.mocap_packets.bin
+
+# Downloaded SDK installers and archives; keep SDK source/native libraries
+/resources/sdk/vendor_packages/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.tar.bz2
+*.tar.xz
+*.7z
+*.rar
+*.whl
+
+# Local datasets and model weights; keep the bundled Pose .task model
+/resources/mano/
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.pdf
+# These small numerical baselines are required by source regression tests
+!/tests/retargeting/retargeting/*_reference.npz
+
+# ROS / CMake generated directories; retain CMakeLists.txt and requirements
+install/
+log/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+
+# Keep notebooks, dependency lists, license notices, robot meshes,
+# Protobuf schemas/descriptors and the native SDK .so/.dll/.pyd libraries.

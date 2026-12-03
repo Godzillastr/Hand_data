@@ -1,0 +1,131 @@
+# Adapted from mimic_retargeter_lab (MIT), revision 4bf36ddc3516c3bdf651f857ce39db87673af585.
+name: ako
+config:
+  wrist_mapping:
+    tgt_key: right_base_link
+    root_key: right_base_link
+    transform:
+    - - 1
+      - 0
+      - 0
+      - 0
+    - - 0
+      - 1
+      - 0
+      - 0
+    - - 0
+      - 0
+      - 1
+      - 0
+    - - 0
+      - 0
+      - 0
+      - 1
+    rot_offset_euler:
+    - 0.0
+    - 0.0
+    - 0.0
+    trans_offset:
+    - 0.0
+    - 0.0
+    - 0.0
+  precomputed_scale: 1.4
+  alignment_landmarks:
+  - wrist
+  - index_base
+  - pinky_base
+  retargeter_params:
+    epsilon_1: 0.02
+    epsilon_2: 0.01
+    huber_delta: 0.02
+    weight_joint_vel: 0.1
+  solver_params:
+    tolerance: 1.0e-05
+    iterations: 100
+    device: cpu
+  debug_mode: false
+  debug_every_n_frames: 1
+  regularized_joints:
+    right_index_joint_1:
+      target: 0.0
+      weight: 0.5
+    right_middle_joint_1:
+      target: 0.0
+      weight: 0.5
+    right_ring_joint_1:
+      target: 0.0
+      weight: 0.5
+    right_little_joint_1:
+      target: 0.0
+      weight: 0.5
+  keyvectors_cfg:
+  - name: wrist_to_thumb_tip
+    src_key: WRIST_to_THUMB_TIP
+    tgt_key: WRIST_to_THUMB_TIP
+    role: wrist
+    loss_coef: 10.0
+  - name: wrist_to_index_tip
+    src_key: WRIST_to_INDEX_TIP
+    tgt_key: WRIST_to_INDEX_TIP
+    role: wrist
+    loss_coef: 1.0
+  - name: wrist_to_middle_tip
+    src_key: WRIST_to_MIDDLE_TIP
+    tgt_key: WRIST_to_MIDDLE_TIP
+    role: wrist
+    loss_coef: 1.0
+  - name: wrist_to_ring_tip
+    src_key: WRIST_to_RING_TIP
+    tgt_key: WRIST_to_RING_TIP
+    role: wrist
+    loss_coef: 1.0
+  - name: wrist_to_pinky_tip
+    src_key: WRIST_to_PINKY_TIP
+    tgt_key: WRIST_to_PINKY_TIP
+    role: wrist
+    loss_coef: 1.0
+  - name: thumb_tip_to_index_tip
+    src_key: THUMB_TIP_to_INDEX_TIP
+    tgt_key: THUMB_TIP_to_INDEX_TIP
+    role: pinch
+    loss_coef: 10.0
+  - name: thumb_tip_to_middle_tip
+    src_key: THUMB_TIP_to_MIDDLE_TIP
+    tgt_key: THUMB_TIP_to_MIDDLE_TIP
+    role: pinch
+    loss_coef: 10.0
+  - name: thumb_tip_to_ring_tip
+    src_key: THUMB_TIP_to_RING_TIP
+    tgt_key: THUMB_TIP_to_RING_TIP
+    role: pinch
+    loss_coef: 10.0
+  - name: thumb_tip_to_pinky_tip
+    src_key: THUMB_TIP_to_PINKY_TIP
+    tgt_key: THUMB_TIP_to_PINKY_TIP
+    role: pinch
+    loss_coef: 10.0
+  - name: thumb_dp_to_thumb_tip
+    src_key: THUMB_DP_to_THUMB_TIP
+    tgt_key: THUMB_DP_to_THUMB_TIP
+    role: orientation
+    loss_coef: 10.0
+  - name: index_dp_to_index_tip
+    src_key: INDEX_DP_to_INDEX_TIP
+    tgt_key: INDEX_DP_to_INDEX_TIP
+    role: orientation
+    loss_coef: 10.0
+  - name: middle_dp_to_middle_tip
+    src_key: MIDDLE_DP_to_MIDDLE_TIP
+    tgt_key: MIDDLE_DP_to_MIDDLE_TIP
+    role: orientation
+    loss_coef: 10.0
+  - name: ring_dp_to_ring_tip
+    src_key: RING_DP_to_RING_TIP
+    tgt_key: RING_DP_to_RING_TIP
+    role: orientation
+    loss_coef: 10.0
+  - name: pinky_dp_to_pinky_tip
+    src_key: PINKY_DP_to_PINKY_TIP
+    tgt_key: PINKY_DP_to_PINKY_TIP
+    role: orientation
+    loss_coef: 10.0

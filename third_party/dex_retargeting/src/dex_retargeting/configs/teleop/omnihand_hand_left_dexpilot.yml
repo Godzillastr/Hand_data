@@ -1,0 +1,30 @@
+retargeting:
+  type: DexPilot
+
+  urdf_path: omnihand/omnihand_left.urdf
+
+  # 只填写 10 个主动关节
+  # 被动关节 (mimic: L_*_pip/L_*_dip 由主动关节线性耦合) 不要加入
+  target_joint_names:
+    - "L_thumb_roll_joint"
+    - "L_thumb_abad_joint"
+    - "L_thumb_mcp_joint"
+    - "L_index_abad_joint"
+    - "L_index_pip_joint"
+    - "L_middle_pip_joint"
+    - "L_ring_abad_joint"
+    - "L_ring_pip_joint"
+    - "L_pinky_abad_joint"
+    - "L_pinky_pip_joint"
+
+  wrist_link_name: "L_palm"
+  finger_tip_link_names:
+    - "L_thumb_tip"
+    - "L_index_tip"
+    - "L_middle_tip"
+    - "L_ring_tip"
+    - "L_pinky_tip"
+
+  # O10 手掌到指尖约 0.19m，成人人手(MediaPipe, 米)约 0.10m，故缩放约 1.9
+  scaling_factor: 1.9
+  low_pass_alpha: 0.2

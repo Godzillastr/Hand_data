@@ -1,0 +1,5 @@
+# Still-image body landmark annotation: MediaPipe Tasks, OpenCV, NumPy.
+# Model: resources/models/pose_landmarker_full.task (see config/runtime.json).
+mediapipe>=0.10.13,<2
+opencv-contrib-python>=4.8
+numpy>=1.24

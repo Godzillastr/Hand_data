@@ -1,0 +1,41 @@
+retargeting:
+  type: position
+
+  urdf_path: omnihand/omnihand_left.urdf
+
+  # 只填写 10 个主动关节
+  # 被动关节 (mimic: L_*_pip/L_*_dip 由主动关节线性耦合) 不要加入
+  target_joint_names:
+    - "L_thumb_roll_joint"
+    - "L_thumb_abad_joint"
+    - "L_thumb_mcp_joint"
+    - "L_index_abad_joint"
+    - "L_index_pip_joint"
+    - "L_middle_pip_joint"
+    - "L_ring_abad_joint"
+    - "L_ring_pip_joint"
+    - "L_pinky_abad_joint"
+    - "L_pinky_pip_joint"
+
+  # POSITION模式使用指尖约束
+  target_link_names:
+    - "L_thumb_tip"
+    - "L_index_tip"
+    - "L_middle_tip"
+    - "L_ring_tip"
+    - "L_pinky_tip"
+
+  # MediaPipe 21关键点:
+  # thumb_tip 4
+  # index_tip 8
+  # middle_tip 12
+  # ring_tip 16
+  # little_tip 20
+  target_link_human_indices:
+    - 4
+    - 8
+    - 12
+    - 16
+    - 20
+
+  low_pass_alpha: 1.0

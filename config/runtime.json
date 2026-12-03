@@ -1,0 +1,20 @@
+{
+  "paths": {
+    "dex": "third_party/dex_retargeting",
+    "mimic": "third_party/mimic_retargeter_lab",
+    "sdk": "resources/sdk/hdx",
+    "robots": "resources/robots",
+    "mano_model": "resources/mano/MANO_RIGHT.npz",
+    "mano_sample": "data/mano/interhand_sample.npz",
+    "pose_model": "resources/models/pose_landmarker_full.task"
+  },
+  "python": {
+    "capture": "../.venvs/capture/bin/python",
+    "hand": "/home/dx/anaconda3/envs/GaiaHand/bin/python",
+    "display": "../.venvs/capture/bin/python",
+    "retargeting": "/home/dx/anaconda3/envs/dex_retarget/bin/python",
+    "mano": "/home/dx/anaconda3/envs/dex_retarget/bin/python",
+    "mimic": "../.venvs/mimic/bin/python",
+    "vision": "/home/dx/anaconda3/envs/pose_detect/bin/python"
+  }
+}

@@ -1,0 +1,65 @@
+# Adapted from mimic_retargeter_lab (MIT), revision 4bf36ddc3516c3bdf651f857ce39db87673af585.
+name: keyvector
+config:
+  wrist_mapping:
+    tgt_key: right_base_link
+    root_key: right_base_link
+    transform:
+    - - 1
+      - 0
+      - 0
+      - 0
+    - - 0
+      - 1
+      - 0
+      - 0
+    - - 0
+      - 0
+      - 1
+      - 0
+    - - 0
+      - 0
+      - 0
+      - 1
+    rot_offset_euler:
+    - 0.0
+    - 0.0
+    - 0.0
+    trans_offset:
+    - 0.0
+    - 0.0
+    - 0.0
+  precomputed_scale: 1.4
+  alignment_landmarks:
+  - wrist
+  - index_base
+  - pinky_base
+  iterations: 100
+  device: cpu
+  regularized_joints: {}
+  keyvectors_cfg:
+  - name: wrist_to_thumb_tip
+    src_key: WRIST_to_THUMB_TIP
+    tgt_key: WRIST_to_THUMB_TIP
+    scaling_coef: 1.0
+    loss_coef: 1.0
+  - name: wrist_to_index_tip
+    src_key: WRIST_to_INDEX_TIP
+    tgt_key: WRIST_to_INDEX_TIP
+    scaling_coef: 1.0
+    loss_coef: 1.0
+  - name: wrist_to_middle_tip
+    src_key: WRIST_to_MIDDLE_TIP
+    tgt_key: WRIST_to_MIDDLE_TIP
+    scaling_coef: 1.0
+    loss_coef: 1.0
+  - name: wrist_to_ring_tip
+    src_key: WRIST_to_RING_TIP
+    tgt_key: WRIST_to_RING_TIP
+    scaling_coef: 1.0
+    loss_coef: 1.0
+  - name: wrist_to_pinky_tip
+    src_key: WRIST_to_PINKY_TIP
+    tgt_key: WRIST_to_PINKY_TIP
+    scaling_coef: 1.0
+    loss_coef: 1.0

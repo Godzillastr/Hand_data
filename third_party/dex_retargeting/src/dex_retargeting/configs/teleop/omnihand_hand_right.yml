@@ -1,0 +1,46 @@
+retargeting:
+  type: vector
+
+  urdf_path: omnihand/omnihand_right.urdf
+
+  # 只填写 10 个主动关节
+  # 被动关节 (mimic: R_*_pip/R_*_dip 由主动关节线性耦合) 不要加入
+  target_joint_names:
+    - "R_thumb_roll_joint"
+    - "R_thumb_abad_joint"
+    - "R_thumb_mcp_joint"
+    - "R_index_abad_joint"
+    - "R_index_pip_joint"
+    - "R_middle_pip_joint"
+    - "R_ring_abad_joint"
+    - "R_ring_pip_joint"
+    - "R_pinky_abad_joint"
+    - "R_pinky_pip_joint"
+
+  # 五个手指的基准点（掌根）
+  target_origin_link_names:
+    - "R_palm"
+    - "R_palm"
+    - "R_palm"
+    - "R_palm"
+    - "R_palm"
+
+  # 五个指尖
+  target_task_link_names:
+    - "R_thumb_tip"
+    - "R_index_tip"
+    - "R_middle_tip"
+    - "R_ring_tip"
+    - "R_pinky_tip"
+
+  # O10 手掌到指尖约 0.19m，成人人手(MediaPipe, 米)约 0.10m，故缩放约 1.9
+  scaling_factor: 1.9
+
+  # MediaPipe关键点: wrist -> fingertip
+  target_link_human_indices:
+    [
+      [0, 0, 0, 0, 0],
+      [4, 8, 12, 16, 20]
+    ]
+
+  low_pass_alpha: 0.2

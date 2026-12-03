@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动捕小球 · 固定编号</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182c49;font-family:"Microsoft YaHei",system-ui,sans-serif}
+main{height:100vh;min-height:520px;display:flex;flex-direction:column;padding:22px 28px 14px;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px}h1{margin:0;font-size:24px}#file{margin-top:7px;font-size:12px;color:#5a6e88}
+.hint{font-size:12px;color:#5a6e88}.stage{display:flex;flex:1;min-height:0;gap:16px}.plot{position:relative;flex:1;min-width:0;overflow:hidden;border:1px solid #e0e7f0;border-radius:12px}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#message{position:absolute;left:24px;top:24px;color:#5a6e88;pointer-events:none}
+aside{width:222px;display:flex;flex-direction:column;padding:12px 6px;font-size:12px}#info{line-height:1.9;white-space:pre-line}aside h2{font-size:12px;margin:18px 0 8px}#mapping{overflow:auto;flex:1;min-height:0}.row{display:flex;gap:12px;padding:3px 0;font-variant-numeric:tabular-nums}.row b{width:36px;text-align:right}.row span{color:#5a6e88}
+.controls{display:flex;gap:12px;align-items:center;font-size:12px}button,select{border:1px solid #d7e1ef;border-radius:6px;padding:7px 12px;background:#fff;color:#24476f;font:inherit;cursor:pointer}button:hover{background:#eaf1fb}input[type=range]{flex:1;min-width:80px;accent-color:#2b6bc6}#time{min-width:126px;text-align:right;font-variant-numeric:tabular-nums}
+footer{color:#6d7e96;font-size:11px;display:flex;justify-content:space-between;gap:18px}#performance{white-space:nowrap}
+@media(max-width:760px){main{padding:14px;gap:8px}h1{font-size:20px}header .hint{display:none}aside{width:155px}.stage{gap:8px}.controls{flex-wrap:wrap}#reset{display:none}footer{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+ <header><div><h1>动捕小球 · 固定编号</h1><div id="file">正在读取录制数据…</div></div><div class="hint">拖动旋转 · 滚轮缩放 · 空格暂停</div></header>
+ <div class="stage"><div class="plot"><canvas id="scene" aria-label="三维小球与固定编号"></canvas><div id="message">正在加载…</div></div>
+ <aside><div id="info"></div><h2>固定编号 → 原始 ID</h2><div id="mapping"></div></aside></div>
+ <div class="controls"><button id="play" disabled>暂停</button><input id="timeline" type="range" min="0" max="1" step="0.001" value="0" disabled aria-label="播放时间"><span id="time"></span><label>速度 <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label><button id="reset">视角复位</button></div>
+ <footer><span>编号固定绑定原始 ID；缺失时保留编号，新 ID 使用新编号。</span><span id="performance"></span></footer>
+</main>
+<script>
+(() => {
+ "use strict";
+ const byId = id => document.getElementById(id);
+ const canvas = byId("scene"), ctx = canvas.getContext("2d");
+ const play = byId("play"), slider = byId("timeline"), speedSelect = byId("speed");
+ let meta, times, offsets, numbers, xyz, center, span, colors, widths;
+ let width=1, height=1, azimuth=-62, elevation=24, zoom=1, dirty=true;
+ let playing=true, position=0, anchorPosition=0, anchorClock=0, speed=1, currentFrame=-1;
+ let lastPaint=-Infinity, lastUI=-Infinity, tableKey="", points=[], drawMs=0, paintInterval=0;
+ let lastDrawClock=null, paintCount=0, lastDrawMs=0;
+
+ const resize = () => {
+   const rect=canvas.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
+   width=Math.max(1,rect.width); height=Math.max(1,rect.height);
+   canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
+   ctx.setTransform(dpr,0,0,dpr,0,0); dirty=true;
+ };
+ new ResizeObserver(resize).observe(canvas.parentElement);
+
+ function frameAt(t) {
+   let lo=0,hi=times.length;
+   while(lo<hi){const mid=(lo+hi)>>>1;if(times[mid]<=t)lo=mid+1;else hi=mid;}
+   return Math.max(0,lo-1);
+ }
+ function clockPosition(now) {
+   return playing ? Math.min(meta.duration,anchorPosition+(now-anchorClock)*speed/1000) : position;
+ }
+ function seek(t) {
+   if(!meta)return;
+   position=Math.max(0,Math.min(meta.duration,t)); playing=false;
+   anchorPosition=position; anchorClock=performance.now(); play.textContent="播放"; dirty=true; lastUI=-Infinity;
+   lastDrawClock=null;paintInterval=0;
+ }
+ function toggle() {
+   if(!meta)return;
+   const now=performance.now(); position=clockPosition(now);
+   if(!playing&&position>=meta.duration)position=0;
+   playing=!playing; anchorPosition=position; anchorClock=now;
+   lastDrawClock=null;paintInterval=0;
+   play.textContent=playing?"暂停":"播放"; dirty=true;
+ }
+ play.addEventListener("click",toggle);
+ slider.addEventListener("input",()=>seek(Number(slider.value)));
+ speedSelect.addEventListener("change",()=>{
+   if(!meta)return;
+   const now=performance.now(); position=clockPosition(now); speed=Number(speedSelect.value);
+   anchorPosition=position; anchorClock=now; dirty=true;
+ });
+ byId("reset").addEventListener("click",()=>{azimuth=-62;elevation=24;zoom=1;dirty=true;});
+ window.addEventListener("keydown",e=>{
+   if(e.code==="Space"&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();toggle();}
+ });
+ let drag=null;
+ canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener("pointermove",e=>{
+   if(!drag)return;
+   azimuth-=(e.clientX-drag.x)*0.4; elevation=Math.max(-85,Math.min(85,elevation+(e.clientY-drag.y)*0.4));
+   drag={x:e.clientX,y:e.clientY};dirty=true;
+ });
+ canvas.addEventListener("pointerup",()=>{drag=null;});
+ canvas.addEventListener("pointercancel",()=>{drag=null;});
+ canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(0.3,Math.min(12,zoom*Math.exp(-e.deltaY*0.001)));dirty=true;},{passive:false});
+
+ function projector() {
+   const a=azimuth*Math.PI/180,e=elevation*Math.PI/180;
+   const sa=Math.sin(a),ca=Math.cos(a),se=Math.sin(e),ce=Math.cos(e);
+   const scale=Math.min(width,height)*0.63*zoom/span;
+   return (x,y,z)=>{
+     x-=center[0];y-=center[1];z-=center[2];
+     return {x:width/2+(-sa*x+ca*y)*scale,y:height/2-(-se*ca*x-se*sa*y+ce*z)*scale,depth:ce*ca*x+ce*sa*y+se*z};
+   };
+ }
+ function segment(project,a,b,color,lineWidth=1) {
+   const p=project(...a),q=project(...b);
+   ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.stroke();
+ }
+ function drawAxes(project) {
+   const lo=meta.lower,hi=meta.upper;
+   for(let i=0;i<=5;i++){
+     const x=lo[0]+(hi[0]-lo[0])*i/5,y=lo[1]+(hi[1]-lo[1])*i/5;
+     segment(project,[x,lo[1],lo[2]],[x,hi[1],lo[2]],"#dfe6ef");
+     segment(project,[lo[0],y,lo[2]],[hi[0],y,lo[2]],"#dfe6ef");
+   }
+   for(let axis=0;axis<3;axis++){
+     const other=[0,1,2].filter(i=>i!==axis);
+     for(let mask=0;mask<4;mask++){
+       const a=lo.slice(),b=lo.slice();b[axis]=hi[axis];
+       for(let j=0;j<2;j++){a[other[j]]=b[other[j]]=(mask&(1<<j))?hi[other[j]]:lo[other[j]];}
+       segment(project,a,b,"#c8d4e3");
+     }
+     const end=lo.slice();end[axis]=hi[axis];
+     segment(project,lo,end,"#7086a3",1.3);
+     const p=project(...end);
+     ctx.fillStyle="#526b8b";ctx.font="11px 'Microsoft YaHei',sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
+     ctx.fillText(["X","Y","Z"][axis]+" ("+meta.unit+")",p.x+9,p.y-8);
+     ctx.font="10px sans-serif";
+     for(let i=0;i<=4;i++){
+       const tick=lo.slice();tick[axis]=lo[axis]+(hi[axis]-lo[axis])*i/4;
+       const pt=project(...tick);ctx.fillText(tick[axis].toFixed(0),pt.x+4,pt.y+12);
+     }
+   }
+ }
+ function updatePoints(frame) {
+   points=[];
+   for(let i=offsets[frame];i<offsets[frame+1];i++){
+     points.push({number:numbers[i],x:xyz[i*3],y:xyz[i*3+1],z:xyz[i*3+2]});
+   }
+ }
+ const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+ const angles=[45,135,-45,-135,90,0,180,-90].map(a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)]);
+ function drawScene() {
+   const begin=performance.now(),project=projector();
+   ctx.clearRect(0,0,width,height);drawAxes(project);
+   const projected=points.map(p=>({...p,...project(p.x,p.y,p.z)}));
+   const occupied=projected.map(p=>({x:p.x-4,y:p.y-4,w:8,h:8}));
+   projected.sort((a,b)=>a.depth-b.depth);
+   for(const p of projected){
+     ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,2*Math.PI);ctx.fillStyle=colors[p.number];ctx.fill();
+     ctx.strokeStyle="#fff";ctx.lineWidth=0.6;ctx.stroke();
+   }
+   ctx.font="bold 10px 'Microsoft YaHei',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   for(const p of projected){
+     const w=widths[p.number]+5,h=14;
+     let box=null,lx=p.x+9,ly=p.y-9;
+     outer:for(const radius of [11,22,33,44,55,66,77,88]){
+       for(const [dx,dy] of angles){
+         lx=p.x+radius*dx;ly=p.y-radius*dy;
+         const candidate={x:lx-w/2,y:ly-h/2,w,h};
+         if(candidate.x<0||candidate.y<0||candidate.x+w>width||candidate.y+h>height)continue;
+         if(!occupied.some(other=>overlaps(candidate,other))){box=candidate;break outer;}
+       }
+     }
+     if(!box)box={x:lx-w/2,y:ly-h/2,w,h};
+     occupied.push(box);
+     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(lx,ly);ctx.strokeStyle="#91a2b8";ctx.lineWidth=0.5;ctx.stroke();
+     ctx.fillStyle="rgba(255,255,255,.92)";ctx.fillRect(box.x,box.y,box.w,box.h);
+     ctx.fillStyle="#182c49";ctx.fillText(String(p.number),lx,ly);
+   }
+   lastDrawMs=performance.now()-begin;drawMs=paintCount?drawMs*0.9+lastDrawMs*0.1:lastDrawMs;paintCount++;
+ }
+ function updateUI(now) {
+   const visible=points.map(p=>p.number).sort((a,b)=>a-b),key=visible.join(",");
+   if(key!==tableKey){
+     tableKey=key;const fragment=document.createDocumentFragment();
+     for(const number of visible){
+       const row=document.createElement("div"),label=document.createElement("b"),id=document.createElement("span");
+       const attrs=(meta.attributes||{})[number]||{};
+       row.className="row";label.textContent=number;label.style.color=colors[number];id.textContent="→  "+meta.idByNumber[number]+(attrs.label?" · "+attrs.label:"");
+       row.append(label,id);fragment.append(row);
+     }
+     byId("mapping").replaceChildren(fragment);
+   }
+   byId("info").textContent="时间  "+times[currentFrame].toFixed(3)+" / "+meta.duration.toFixed(3)+" s\n当前帧  "+(meta.firstFrame+currentFrame)+"\n当前可见  "+points.length+" 个点";
+   byId("time").textContent=position.toFixed(2)+" / "+meta.duration.toFixed(2)+" s";slider.value=String(position);
+   byId("performance").textContent="绘制 "+drawMs.toFixed(1)+" ms"+(playing&&paintInterval>0?" · "+Math.min(120,1000/paintInterval).toFixed(0)+" 帧/s":"");
+   lastUI=now;
+ }
+ function animate(now) {
+   position=clockPosition(now);
+   const next=frameAt(position);
+   if(dirty||(next!==currentFrame&&now-lastPaint>=1000/meta.refreshHz-0.5)){
+     if(next!==currentFrame){currentFrame=next;updatePoints(next);}
+     drawScene();dirty=false;lastPaint=now;
+     if(lastDrawClock!==null&&playing){const dt=now-lastDrawClock;paintInterval=paintInterval?paintInterval*0.9+dt*0.1:dt;}
+     lastDrawClock=now;
+   }
+   if(playing&&position>=meta.duration){playing=false;anchorPosition=position;play.textContent="播放";}
+   if(now-lastUI>=100||!playing&&lastUI<lastPaint)updateUI(now);
+   requestAnimationFrame(animate);
+ }
+ async function load() {
+   const responses=await Promise.all([fetch("/metadata.json"),fetch("/frames.bin")]);
+   if(responses.some(r=>!r.ok))throw new Error("读取数据失败");
+   meta=await responses[0].json();const buffer=await responses[1].arrayBuffer();
+   let offset=0;
+   times=new Float64Array(buffer,offset,meta.frameCount);offset+=meta.frameCount*8;
+   offsets=new Uint32Array(buffer,offset,meta.frameCount+1);offset+=(meta.frameCount+1)*4;
+   numbers=new Uint32Array(buffer,offset,meta.observationCount);offset+=meta.observationCount*4;
+   xyz=new Float32Array(buffer,offset,meta.observationCount*3);
+   center=meta.lower.map((n,i)=>(n+meta.upper[i])/2);span=Math.max(...meta.upper.map((n,i)=>n-meta.lower[i]),1);
+   colors=meta.idByNumber.map(id=>"hsl("+((Math.imul(id||0,2654435761)>>>0)%360)+" 65% 43%)");
+   ctx.font="bold 10px 'Microsoft YaHei',sans-serif";widths=meta.idByNumber.map((_,n)=>ctx.measureText(String(n)).width);
+   position=anchorPosition=meta.start;speed=meta.speed;anchorClock=performance.now();
+   if(!Array.from(speedSelect.options).some(o=>Number(o.value)===speed)){
+     const option=document.createElement("option");option.value=String(speed);option.textContent=speed+"×";speedSelect.append(option);
+   }
+   speedSelect.value=String(speed);slider.max=String(meta.duration);slider.value=String(position);
+   slider.disabled=false;play.disabled=false;byId("message").hidden=true;
+   byId("file").textContent=meta.name+"  |  "+meta.frameRate+" Hz  |  "+meta.unit;
+   resize();requestAnimationFrame(animate);
+   // Read-only diagnostics plus deterministic seeking for local verification.
+   window.fmdataViewer={seek,getSnapshot:()=>({frame:currentFrame,position,playing,paintCount,drawMs,lastDrawMs,
+     visible:points.map(p=>({number:p.number,id:meta.idByNumber[p.number]})),azimuth,elevation,zoom})};
+ }
+ load().catch(error=>{byId("message").textContent="加载失败："+error.message;console.error(error);});
+})();
+</script>
+</body>
+</html>
